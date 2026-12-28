@@ -54,6 +54,11 @@
  */
 void GcodeSuite::G30() {
 
+  // Without VERBOSE_SINGLE_PROBE (which homes as needed) require homing first
+  #if DISABLED(VERBOSE_SINGLE_PROBE)
+    if (motion.homing_needed_error()) return;
+  #endif
+
   xy_pos_t probepos = motion.position;
 
   const bool seenX = parser.seenval('X');
@@ -103,6 +108,9 @@ void GcodeSuite::G30() {
 
     // Restore feedrate scaling
     motion.restore_feedrate_and_scaling();
+
+    // Raise to probe clearance before moving the nozzle over the probed point
+    if (probepos != motion.position) motion.do_z_clearance(Z_TWEEN_SAFE_CLEARANCE);
 
     // Move the nozzle to the position of the probe
     motion.blocking_move(probepos);

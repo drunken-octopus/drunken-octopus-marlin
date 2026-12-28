@@ -46,9 +46,6 @@
   #define POWER_LOSS_STATE HIGH
 #endif
 
-#if DISABLED(BACKUP_POWER_SUPPLY)
-  #undef POWER_LOSS_ZRAISE    // No Z raise at outage without backup power
-#endif
 #ifndef POWER_LOSS_ZRAISE
   #define POWER_LOSS_ZRAISE 2 // Default Z-raise on outage or resume
 #endif
@@ -75,7 +72,7 @@ typedef struct {
 
   // Repeat information
   #if ENABLED(GCODE_REPEAT_MARKERS)
-    Repeat stored_repeat;
+    repeat_state_t stored_repeat;
   #endif
 
   #if HAS_HOME_OFFSET
@@ -164,6 +161,10 @@ class PrintJobRecovery {
 
     #if HAS_PLR_UI_FLAG
       static bool ui_flag_resume;     //!< Flag the UI to show a dialog to Resume (M1000) or Cancel (M1000C)
+    #endif
+
+    #if ENABLED(CREALITY_RTS)
+      static bool recovery_flag;
     #endif
 
     static void init();
